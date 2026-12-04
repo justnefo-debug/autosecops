@@ -1,0 +1,7 @@
+---
+# Default variables for apt_patching role
+apt_cache_valid_time: 3600
+apt_upgrade_type: "safe"
+apt_install_unattended_upgrades: true
+apt_allow_offline_skip: false
+apt_dpkg_options: "force-confdef,force-confold"

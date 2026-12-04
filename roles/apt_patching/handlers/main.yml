@@ -1,0 +1,7 @@
+---
+# Handlers for apt_patching role
+- name: Restart unattended-upgrades
+  ansible.builtin.systemd:
+    name: unattended-upgrades
+    state: restarted
+  when: not ansible_check_mode

@@ -1,0 +1,12 @@
+---
+# Handlers for ssh_hardening role (validate full config before reloading ssh)
+- name: Validate full sshd configuration
+  ansible.builtin.command: /usr/sbin/sshd -t
+  changed_when: false
+  listen: Reload sshd
+
+- name: Reload ssh service
+  ansible.builtin.service:
+    name: ssh
+    state: reloaded
+  listen: Reload sshd

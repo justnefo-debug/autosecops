@@ -1,0 +1,23 @@
+# Managed by AutoSecOps (Ansible role: ssh_hardening)
+# Prefix 00- ensures first-match-wins precedence over 50-cloud-init.conf.
+
+Port {{ ssh_hardening_port }}
+PermitRootLogin {{ ssh_permit_root_login }}
+PasswordAuthentication {{ ssh_password_authentication }}
+KbdInteractiveAuthentication no
+PubkeyAuthentication {{ ssh_pubkey_authentication }}
+PermitEmptyPasswords no
+MaxAuthTries {{ ssh_max_auth_tries }}
+MaxSessions {{ ssh_max_sessions }}
+LoginGraceTime {{ ssh_login_grace_time }}
+X11Forwarding {{ ssh_x11_forwarding }}
+AllowUsers {{ ssh_allow_users }}
+AllowTcpForwarding no
+AllowAgentForwarding no
+HostbasedAuthentication no
+IgnoreRhosts yes
+TCPKeepAlive no
+ClientAliveInterval {{ ssh_client_alive_interval }}
+ClientAliveCountMax {{ ssh_client_alive_count_max }}
+UsePAM yes
+LogLevel VERBOSE

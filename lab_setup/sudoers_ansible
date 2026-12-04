@@ -1,0 +1,15 @@
+# /etc/sudoers.d/ansible
+# Install with: sudo install -m 0440 -o root -g root lab_setup/sudoers_ansible /etc/sudoers.d/ansible
+# Validate with: sudo visudo -cf /etc/sudoers.d/ansible
+#
+# Security Trade-off Note:
+# Ansible's `become: true` executes modules via `/bin/sh -c '<python_wrapper>'`.
+# Scoping NOPASSWD: ALL strictly to the `ansible` service account is paired with:
+#   1. Locked password authentication (`sudo passwd -l ansible`)
+#   2. Key-only SSH restricted to control-node (`from="192.168.56.10"` in authorized_keys)
+#   3. Dedicated audit log at /var/log/sudo-ansible.log
+
+Defaults:ansible !requiretty
+Defaults:ansible logfile="/var/log/sudo-ansible.log"
+
+ansible ALL=(ALL) NOPASSWD: ALL

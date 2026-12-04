@@ -1,0 +1,11 @@
+---
+# Standalone playbook for APT security patching
+- name: Patch OS packages and configure unattended-upgrades
+  hosts: managed_nodes
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: apt_patching
+      tags:
+        - apt_patching

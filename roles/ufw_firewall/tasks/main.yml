@@ -1,0 +1,41 @@
+---
+# Tasks for ufw_firewall role (lockout-safe rule ordering)
+
+- name: Ensure ufw package is installed
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+
+- name: Set UFW default outgoing policy
+  community.general.ufw:
+    direction: outgoing
+    policy: "{{ ufw_default_outgoing }}"
+
+- name: Explicitly allow SSH BEFORE enabling default deny incoming
+  community.general.ufw:
+    rule: allow
+    port: "{{ ufw_ssh_port | string }}"
+    proto: tcp
+    src: "{{ ufw_ssh_source if ufw_ssh_source != 'any' else omit }}"
+    comment: "Allow Ansible/Admin SSH"
+
+- name: Allow configured web service TCP ports
+  community.general.ufw:
+    rule: allow
+    port: "{{ item | string }}"
+    proto: tcp
+    comment: "Allow service port {{ item }}/tcp"
+  loop: "{{ ufw_allowed_tcp_ports }}"
+
+- name: Set UFW default incoming policy to deny
+  community.general.ufw:
+    direction: incoming
+    policy: "{{ ufw_default_incoming }}"
+
+- name: Enable UFW firewall and logging
+  community.general.ufw:
+    state: enabled
+    logging: "{{ ufw_logging }}"
+  notify: Reload ufw

@@ -1,0 +1,11 @@
+---
+# Standalone playbook for UFW firewall setup
+- name: Configure and enable UFW firewall safely
+  hosts: managed_nodes
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: ufw_firewall
+      tags:
+        - ufw_firewall

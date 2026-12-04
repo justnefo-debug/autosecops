@@ -1,0 +1,18 @@
+# Managed by AutoSecOps (Ansible role: fail2ban)
+# Overrides defaults in jail.conf without modifying package-managed files.
+
+[DEFAULT]
+ignoreip = {{ fail2ban_ignoreip }}
+bantime  = {{ fail2ban_bantime }}
+findtime = {{ fail2ban_findtime }}
+maxretry = {{ fail2ban_maxretry }}
+backend  = {{ fail2ban_backend }}
+
+[sshd]
+enabled  = true
+port     = {{ fail2ban_ssh_port }}
+filter   = sshd
+backend  = {{ fail2ban_backend }}
+maxretry = {{ fail2ban_maxretry }}
+bantime  = {{ fail2ban_bantime }}
+findtime = {{ fail2ban_findtime }}

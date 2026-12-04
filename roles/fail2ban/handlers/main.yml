@@ -1,0 +1,12 @@
+---
+# Handlers for fail2ban role (validate jail configuration before restarting)
+- name: Validate fail2ban configuration
+  ansible.builtin.command: /usr/bin/fail2ban-client -t
+  changed_when: false
+  listen: Restart fail2ban
+
+- name: Restart fail2ban service
+  ansible.builtin.systemd:
+    name: fail2ban
+    state: restarted
+  listen: Restart fail2ban

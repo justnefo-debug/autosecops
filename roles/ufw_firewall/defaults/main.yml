@@ -1,0 +1,10 @@
+---
+# Default variables for ufw_firewall role
+ufw_ssh_port: 22
+ufw_ssh_source: "192.168.56.0/24"
+ufw_allowed_tcp_ports:
+  - 80
+  - 443
+ufw_default_incoming: "deny"
+ufw_default_outgoing: "allow"
+ufw_logging: "on"

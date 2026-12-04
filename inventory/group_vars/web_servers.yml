@@ -1,0 +1,25 @@
+---
+# Variables specific to managed web servers (e.g., target-web-01)
+
+# UFW Firewall policy
+ufw_ssh_port: "{{ ssh_port | default(22) }}"
+ufw_ssh_source: "{{ management_subnet | default('192.168.56.0/24') }}"
+ufw_allowed_tcp_ports:
+  - 80
+  - 443
+
+# OpenSSH Hardening policy
+ssh_hardening_port: "{{ ssh_port | default(22) }}"
+ssh_allow_users: "ansible"
+ssh_permit_root_login: "no"
+ssh_password_authentication: "no"
+ssh_pubkey_authentication: "yes"
+ssh_max_auth_tries: 3
+ssh_x11_forwarding: "no"
+
+# Fail2Ban policy (whitelists control-node to prevent CI self-lockout)
+fail2ban_bantime: "1h"
+fail2ban_findtime: "10m"
+fail2ban_maxretry: 5
+fail2ban_backend: "systemd"
+fail2ban_ignoreip: "127.0.0.1/8 ::1 {{ control_node_ip | default('192.168.56.10') }}"

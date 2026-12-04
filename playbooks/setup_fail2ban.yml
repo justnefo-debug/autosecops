@@ -1,0 +1,11 @@
+---
+# Standalone playbook for Fail2Ban intrusion prevention
+- name: Configure and start Fail2Ban SSH jail
+  hosts: managed_nodes
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: fail2ban
+      tags:
+        - fail2ban

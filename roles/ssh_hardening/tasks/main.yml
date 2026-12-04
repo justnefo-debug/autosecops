@@ -1,0 +1,52 @@
+---
+# Tasks for ssh_hardening role (lockout-safe drop-in hardening)
+
+- name: Pre-flight check for Ansible SSH authorized_keys file
+  ansible.builtin.stat:
+    path: "{{ ssh_authorized_keys_path }}"
+  register: ssh_auth_keys_stat
+  check_mode: false
+
+- name: Abort before disabling PasswordAuthentication if authorized_keys is missing or empty
+  ansible.builtin.assert:
+    that:
+      - ssh_auth_keys_stat.stat.exists
+      - ssh_auth_keys_stat.stat.isreg
+      - ssh_auth_keys_stat.stat.size > 0
+    fail_msg: >-
+      LOCKOUT PREVENTION ABORT: {{ ssh_authorized_keys_path }} is missing or empty on
+      {{ inventory_hostname }}. Refusing to apply SSH hardening.
+    success_msg: "Pre-flight passed: {{ ssh_authorized_keys_path }} exists and is non-empty."
+
+- name: Ensure /etc/ssh/sshd_config.d directory exists
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Ensure main sshd_config includes drop-in directory
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    line: "Include /etc/ssh/sshd_config.d/*.conf"
+    regexp: '^Include\s+/etc/ssh/sshd_config\.d/\*\.conf'
+    insertbefore: BOF
+    state: present
+  notify: Reload sshd
+
+- name: Deploy hardened OpenSSH drop-in configuration (00-autosecops.conf)
+  ansible.builtin.template:
+    src: 00-autosecops.conf.j2
+    dest: "{{ ssh_dropin_path }}"
+    owner: root
+    group: root
+    mode: "0600"
+    validate: "/usr/sbin/sshd -t -f %s"
+  notify: Reload sshd
+
+- name: Ensure ssh service is enabled and running
+  ansible.builtin.service:
+    name: ssh
+    enabled: true
+    state: started

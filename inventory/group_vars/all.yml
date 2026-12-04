@@ -1,0 +1,12 @@
+---
+# Shared variables across all AutoSecOps hosts
+ansible_user: ansible
+ansible_python_interpreter: /usr/bin/python3
+
+# Management network topology
+control_node_ip: "192.168.56.10"
+management_subnet: "192.168.56.0/24"
+ssh_port: 22
+
+# Default APT patching behavior (override via -e apt_allow_offline_skip=true for air-gapped demos)
+apt_allow_offline_skip: false

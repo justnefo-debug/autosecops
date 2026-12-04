@@ -1,0 +1,15 @@
+---
+# Default variables for ssh_hardening role
+ssh_hardening_port: 22
+ssh_permit_root_login: "no"
+ssh_password_authentication: "no"
+ssh_pubkey_authentication: "yes"
+ssh_max_auth_tries: 3
+ssh_x11_forwarding: "no"
+ssh_allow_users: "ansible"
+ssh_client_alive_interval: 300
+ssh_client_alive_count_max: 2
+ssh_max_sessions: 4
+ssh_login_grace_time: 30
+ssh_authorized_keys_path: "/home/{{ ansible_user | default('ansible') }}/.ssh/authorized_keys"
+ssh_dropin_path: "/etc/ssh/sshd_config.d/00-autosecops.conf"

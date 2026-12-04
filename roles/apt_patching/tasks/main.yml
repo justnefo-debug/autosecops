@@ -1,0 +1,89 @@
+---
+# Tasks for apt_patching role (non-interactive, offline-resilient, no auto-reboot)
+
+- name: Update APT package cache
+  block:
+    - name: Refresh APT cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: "{{ apt_cache_valid_time }}"
+      register: apt_cache_update
+  rescue:
+    - name: Fail if APT cache update failed and offline skip is disabled
+      ansible.builtin.fail:
+        msg: >-
+          APT cache update failed and apt_allow_offline_skip is false.
+          Re-run with '-e apt_allow_offline_skip=true' in air-gapped environments.
+      when: not (apt_allow_offline_skip | bool)
+
+    - name: Warn when skipping online APT operations in offline mode
+      ansible.builtin.debug:
+        msg: >-
+          [OFFLINE MODE] APT mirrors unreachable; skipping online package upgrades
+          because apt_allow_offline_skip=true.
+      when: apt_allow_offline_skip | bool
+
+    - name: Mark APT offline fallback active
+      ansible.builtin.set_fact:
+        apt_offline_fallback: true
+
+- name: Apply non-interactive package upgrades
+  ansible.builtin.apt:
+    upgrade: "{{ apt_upgrade_type }}"
+    dpkg_options: "{{ apt_dpkg_options }}"
+    autoremove: false
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+  when: not (apt_offline_fallback | default(false) | bool)
+
+- name: Ensure unattended-upgrades package is installed
+  ansible.builtin.apt:
+    name: unattended-upgrades
+    state: present
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+  when:
+    - apt_install_unattended_upgrades | bool
+    - not (apt_offline_fallback | default(false) | bool)
+
+- name: Check whether unattended-upgrades is installed locally
+  ansible.builtin.command: dpkg-query -W -f='${Status}' unattended-upgrades
+  register: unattended_upgrades_pkg_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Enable periodic security updates in 20auto-upgrades
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+  notify: Restart unattended-upgrades
+  when:
+    - apt_install_unattended_upgrades | bool
+    - "'install ok installed' in (unattended_upgrades_pkg_status.stdout | default(''))"
+
+- name: Ensure unattended-upgrades service is enabled and running
+  ansible.builtin.systemd:
+    name: unattended-upgrades
+    enabled: true
+    state: started
+  when:
+    - apt_install_unattended_upgrades | bool
+    - "'install ok installed' in (unattended_upgrades_pkg_status.stdout | default(''))"
+
+- name: Check if kernel/system reboot is required
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: apt_reboot_required
+
+- name: Report pending reboot without interrupting pipeline
+  ansible.builtin.debug:
+    msg: >-
+      [NOTICE] /var/run/reboot-required exists on {{ inventory_hostname }}.
+      Auto-reboot is disabled so post-scan verification can finish cleanly.
+  when: apt_reboot_required.stat.exists
